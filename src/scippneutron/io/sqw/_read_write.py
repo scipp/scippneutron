@@ -192,6 +192,16 @@ def _write_single_struct(sqw_io: LowLevelSqw, struct: ir.Struct) -> None:
     write_object_array(sqw_io, struct.field_values)
 
 
+@_READERS.add(ir.TypeTag.f32)
+def _read_f32(
+    sqw_io: LowLevelSqw, shape: _Shape
+) -> list[ir.Object] | npt.NDArray[np.float64]:
+    data = sqw_io.read_array(shape, np.dtype("float32"))
+    if data.size == 1:
+        return [ir.F32(data.squeeze().item())]
+    return data
+
+
 @_READERS.add(ir.TypeTag.f64)
 def _read_f64(
     sqw_io: LowLevelSqw, shape: _Shape

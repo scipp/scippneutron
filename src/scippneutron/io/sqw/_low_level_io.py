@@ -116,6 +116,16 @@ class LowLevelSqw:
         buf = self._file.read(8)
         return int.from_bytes(buf, self._byteorder.get())
 
+    @_annotate_read_exception("f32")
+    def read_f32(self) -> float:
+        buf = self._file.read(4)
+        match self._byteorder:
+            case Byteorder.little:
+                bo = "<"
+            case Byteorder.big:
+                bo = ">"
+        return struct.unpack(bo + "f", buf)[0]  # type: ignore[no-any-return]
+
     @_annotate_read_exception("f64")
     def read_f64(self) -> float:
         buf = self._file.read(8)
