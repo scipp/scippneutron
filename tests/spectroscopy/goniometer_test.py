@@ -151,10 +151,11 @@ def test_goniometer_decompose_rotation_roundtrip_3_axes(
     )
 
 
+# Avoid angle = +/- pi because the result's sign is unspecified.
 @settings(max_examples=100)
 @given(
-    angle0=st.floats(min_value=-np.pi, max_value=np.pi),
-    angle1=st.floats(min_value=-np.pi, max_value=np.pi),
+    angle0=st.floats(min_value=-np.pi + 1e-3, max_value=np.pi - 1e-3),
+    angle1=st.floats(min_value=-np.pi + 1e-3, max_value=np.pi - 1e-3),
     sequence=_axis_sequences(2),
 )
 def test_goniometer_decompose_rotation_roundtrip_2_axes(
@@ -194,6 +195,53 @@ def test_goniometer_decompose_rotation_roundtrip_2_axes(
     sc.testing.assert_allclose(
         decomposed[1],
         sc.scalar(angle1, unit='rad'),
+        atol=sc.scalar(1e-8, unit='rad'),
+    )
+
+
+@settings(max_examples=100)
+@given(
+    angle0=st.floats(min_value=-np.pi + 1e-3, max_value=np.pi - 1e-3),
+    angle1=st.one_of([st.just(np.pi), st.just(-np.pi)]),
+    sequence=_axis_sequences(2),
+)
+def test_goniometer_decompose_rotation_roundtrip_2_axes_pi(
+    angle0: float, angle1: float, sequence: tuple[Axis, Axis]
+) -> None:
+    inf = sc.scalar(np.inf, unit="rad")
+    goniometer = Goniometer(
+        axes=[
+            GoniometerAxis(name="ax1", axis=sequence[0], min=-inf, max=inf),
+            GoniometerAxis(name="ax2", axis=sequence[1], min=-inf, max=inf),
+        ]
+    )
+    r0 = sc.spatial.rotations_from_rotvecs(
+        goniometer.axes[0].vector() * sc.scalar(angle0, unit='rad')
+    )
+    r1 = sc.spatial.rotations_from_rotvecs(
+        goniometer.axes[1].vector() * sc.scalar(angle1, unit='rad')
+    )
+    initial = r1 * r0
+
+    try:
+        decomposed = goniometer.decompose_rotation(initial)
+    except UserWarning as warning:
+        # The last angle is 0 in case of a gimbal lock, so we cannot uniquely
+        # reproduce the rotation.
+        # Gimbal lock is difficult to predict from quaternions, so we can't easily
+        # prevent it in the strategy.
+        if "Gimbal lock" in ";".join(warning.args):
+            assume(False)
+        raise
+
+    sc.testing.assert_allclose(
+        decomposed[0],
+        sc.scalar(angle0, unit='rad'),
+        atol=sc.scalar(1e-8, unit='rad'),
+    )
+    sc.testing.assert_allclose(
+        abs(decomposed[1]),
+        sc.scalar(np.pi, unit='rad'),
         atol=sc.scalar(1e-8, unit='rad'),
     )
 
