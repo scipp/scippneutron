@@ -73,9 +73,10 @@ def instrument_view(
     pos:
         The name of the coordinate to use for the pixel positions.
     size:
-        Size of the pixels.
+        Size of the pixels (aliased to ``pixel_size``).
     pixel_size:
-        Alias for ``size`` (deprecated).
+        Size of the pixels; if both ``pixel_size`` and ``size`` are
+        provided, the former takes precedence.
     autoscale:
         If ``True``, the color scale will be automatically adjusted to the data as it
         gets updated. This can be somewhat expensive with many pixels, so it is set to
