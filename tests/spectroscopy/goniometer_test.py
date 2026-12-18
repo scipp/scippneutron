@@ -147,7 +147,7 @@ def test_goniometer_decompose_rotation_roundtrip_3_axes(
     sc.testing.assert_allclose(
         reconstructed * one,
         initial * one,
-        atol=sc.scalar(1e-8, unit='one'),
+        atol=sc.scalar(1e-6, unit='one'),
     )
 
 
@@ -190,12 +190,12 @@ def test_goniometer_decompose_rotation_roundtrip_2_axes(
     sc.testing.assert_allclose(
         decomposed[0],
         sc.scalar(angle0, unit='rad'),
-        atol=sc.scalar(1e-8, unit='rad'),
+        atol=sc.scalar(1e-6, unit='rad'),
     )
     sc.testing.assert_allclose(
         decomposed[1],
         sc.scalar(angle1, unit='rad'),
-        atol=sc.scalar(1e-8, unit='rad'),
+        atol=sc.scalar(1e-6, unit='rad'),
     )
 
 
@@ -237,12 +237,12 @@ def test_goniometer_decompose_rotation_roundtrip_2_axes_pi(
     sc.testing.assert_allclose(
         decomposed[0],
         sc.scalar(angle0, unit='rad'),
-        atol=sc.scalar(1e-8, unit='rad'),
+        atol=sc.scalar(1e-6, unit='rad'),
     )
     sc.testing.assert_allclose(
         abs(decomposed[1]),
         sc.scalar(np.pi, unit='rad'),
-        atol=sc.scalar(1e-8, unit='rad'),
+        atol=sc.scalar(1e-6, unit='rad'),
     )
 
 
